@@ -70,7 +70,7 @@ async def ppt(ctx):
     while True:
 
         def verificar(mensaje):
-            return mensaje.author == ctx.author and mensaje.channel == ctx.chanenel
+            return mensaje.author == ctx.author and mensaje.channel == ctx.channel
 
         respuesta = await bot.wait_for("message", check=verificar)
         eleccion_jugador = respuesta.content.lower()
@@ -81,6 +81,7 @@ async def ppt(ctx):
             await ctx.send(f"El bot tiene { puntaje_bot } puntos")
             puntaje_bot=0
             puntaje_jugador=0
+            break
         if eleccion_jugador not in opciones:
             await ctx.send("opcion no valida, escribe piedra, papel o tijera")
         eleccion_bot = random.choice(opciones)
@@ -90,22 +91,47 @@ async def ppt(ctx):
         elif (eleccion_jugador == "tijera" and eleccion_bot == "papel")or \
         (eleccion_jugador =="papel" and eleccion_bot == "piedra") or \
         (eleccion_jugador == "piedra" and eleccion_bot == "tijera"):
-            resultado = "Ganaste🎉🥳"
+            await ctx.send("Ganaste🎉🥳")
             await ctx.send(f"Ganste con {eleccion_jugador} y el bot perdio con {eleccion_bot}")
             puntaje_jugador += 1
         else:
-            resultado = "El bot gano🤖"
-            await ctx.send(f"El bot gano con {eleccion_bot} y el jugador perdio con {eleccion_jugador}")
+            await ctx.send("El bot gano🤖")
+            await ctx.send("Oh no, el bot gano esta ronda🤖")
             puntaje_bot+=1
 
         if puntaje_jugador == 3:
             await ctx.send(f"Felicidades has ganado el juego con un puntaje de {puntaje_jugador}")
             break
         
-        if puntaje_bot == 3:
+        elif puntaje_bot == 3:
             await ctx.send(f"Oh no, el bot ha ganado con un puntaje de {puntaje_bot}")
             break
 
-        await ctx.send(f"El resultado de la partida es {resultado}")
         await ctx.send(f"El puntaje del jugador es: {puntaje_jugador} y el puntaje del bot es {puntaje_bot}")
+@bot.command()
+async def adivina(ctx):
+    numero = random.randint(1,20)
+    intentos = 5
+    await ctx.send(f"Adivina el numero entreo 1 y 20 tienes {intentos} intentos")
+    def check(m):
+        return m.author == ctx.author and m.channel == ctx.channel
+
+    for i in range(intentos):
+        try:
+            msg = await bot.wait_for("message", check=check, timeout=30.0)
+            intento = int(msg.content)
+
+            if intento == numero:
+                await ctx.send(f"Correcto, has adivinado el numero en el intento {i+1}")
+            elif intento < numero:
+                await ctx.send(f"El numero que quieres adivinar es mayor, te quedan {intentos -i} intentos")
+            else:
+                await ctx.send(f"El numero que quieres adivinar es menor, te quedan {intentos -i} intentos")
+        except TimeoutError:
+            await ctx.send("Se te acabo el timepo!")
+    await ctx.send(f"Has perdido, el numero era: {numero}")
+
+
+
+
 
